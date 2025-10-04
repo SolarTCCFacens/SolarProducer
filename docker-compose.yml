@@ -1,0 +1,18 @@
+version: "3.8"
+
+#ESTE SCRIPT CRIA O CONTAINER RABBITMQ
+services:
+  rabbitmq:
+    image: rabbitmq:4-management
+    container_name: rabbitmq
+    ports:
+      - "5672:5672"   # Porta padrão do protocolo AMQP
+      - "15672:15672" # Porta do painel de administração web
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    restart: unless-stopped
+
+networks:
+  app-net:
+    driver: bridge
