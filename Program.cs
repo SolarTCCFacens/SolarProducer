@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using RabbitMQ.Client;
+using SolarProducer.DTOS;
 using System.Text;
 using System.Text.Json;
 
@@ -32,20 +33,18 @@ var factory = new ConnectionFactory()
 using var connection = await factory.CreateConnectionAsync();
 using var channel = await connection.CreateChannelAsync();
 
-await channel.QueueDeclareAsync(queue: "test", durable: false, exclusive: false, autoDelete: false, arguments: null);
+await channel.QueueDeclareAsync(queue: "solarData", durable: true, exclusive: false, autoDelete: false, arguments: null);
 
-app.MapPost("/solarIntegration", async ([FromBody]SolarTO content) =>
+app.MapPost("/solarIntegration", async ([FromBody] SolarPanelDTO content) =>
 {
     var message = JsonSerializer.Serialize(content);
     var body = Encoding.UTF8.GetBytes(message);
 
-    await channel.BasicPublishAsync(exchange: string.Empty, routingKey: "test", body: body);
+    await channel.BasicPublishAsync(exchange: string.Empty, routingKey: "solarData", body: body);
     return content;
-})
+}).WithName("SolarData").WithOpenApi();
 
-.WithName("GetWeatherForecast")
-.WithOpenApi();
+
 
 app.Run();
 
-record SolarTO(string code, string ip, string voltage);
